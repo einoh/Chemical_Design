@@ -72,6 +72,7 @@ Version 1.2 · Built on Bootstrap 5.3 · Bootstrap Icons 1.11+ · [What changed 
 - [Reorder handle](#reorder-handle)
 - [Schedule row](#schedule-row)
 - [Week plan](#week-plan)
+- [Rich text editor](#rich-text-editor)
 - [Timeline](#timeline)
 - [Stepper](#stepper)
 
@@ -3662,6 +3663,54 @@ Each row shows the course as a neutral pill, the item's title, its module as a c
 
 ---
 
+## Rich text editor
+
+*Added in 1.2, from Litium (assignment instructions).* For long text that people read as a page: instructions, briefs, notes. Short fields (a title, a reason, a comment) stay plain `form-floating` inputs.
+
+The editor is a bordered box in place of the field: a label line, a toolbar, then the writing area. It replaces a real `<textarea>`, which stays in the form (hidden) and receives the cleaned HTML, so the page still posts without script.
+
+```html
+<div class="cc-rte mb-3">
+    <div class="cc-rte-label"><i class="bi bi-chat-left-text-fill"></i>Instructions for students</div>
+    <div class="cc-rte-toolbar" role="toolbar" aria-label="Formatting">
+        <button type="button" aria-label="Bold (Ctrl+B)" aria-pressed="false"><i class="bi bi-type-bold"></i></button>
+        <!-- … -->
+        <span class="cc-rte-sep" aria-hidden="true"></span>
+    </div>
+    <div class="cc-rte-area" contenteditable="true" role="textbox" aria-multiline="true"
+         data-placeholder="Write what students should do…"></div>
+</div>
+```
+
+| Group | Buttons |
+|---|---|
+| Text | Bold, Italic, Underline, Strikethrough |
+| Blocks | Heading (H2), Subheading (H3), Normal text |
+| Lists | Bulleted, Numbered, Decrease indent, Increase indent |
+| Code & quotes | Quote, Inline code, Code block |
+| Insert | Link, Remove link, Divider, Clear formatting |
+| History | Undo, Redo |
+
+| Part | Treatment |
+|---|---|
+| Box | `1.5px solid #e2e8f0`, `8px` radius, white; focus ring `#93c5fd` |
+| Label | `0.75rem`, `#64748b`, icon before it |
+| Toolbar buttons | `30px` square, icon only with `aria-label` and `title`; on: `#eff6ff` fill, `#93c5fd` border, `#2563eb` icon (`aria-pressed="true"`) |
+| Writing area | `180px` to `480px` high, then scrolls; placeholder `#94a3b8` |
+| Link entry | An inline row under the toolbar (address field, *Apply*, *Cancel*), never `prompt()` |
+
+**Rendered text** (`.cc-richtext`, also used inside the editor) keeps the page's type: headings `1.05rem`/`0.95rem` bold `#1e293b`, quote with a `3px #93c5fd` left rule on `#f8fafc`, inline code `#be123c` on `#f1f5f9`, code block light text on `#1e293b`, links `#2563eb` underlined and opening in a new tab. In one-line places (outline subtitles, list rows) the text is shown as plain text, cut with an ellipsis.
+
+### Rules
+
+- **The allowlist is the format.** Only `p, br, strong/b, em/i, u, s, h2, h3, ul, ol, li, blockquote, pre, code, a, hr`, and only `href` (http, https, mailto). No colours, fonts, sizes, images or tables. Paste keeps structure and drops the rest.
+- **Sanitize on save and again on display.** The server cleans every write; the page cleans again before rendering, so old rows and anything written around the server are safe too. Text that does not start with a tag is old plain text: encode it and keep its paragraphs and line breaks.
+- **Return leaves a block on an empty line**, as it does in lists: twice in a quote or code block gets back to normal text. Tab and Shift+Tab indent only inside a list; elsewhere Tab moves focus (no keyboard trap).
+- **Inline code toggles like bold.** With a selection it wraps it; with only a caret it starts code for what is typed next; pressed again it ends.
+- **On a phone the toolbar wraps** onto more rows; it never scrolls sideways. In a modal, the dialog widens to `modal-lg` for the editor.
+
+---
+
 ## Timeline
 
 *Added in 1.2.* When a record passes through hands over time — a receipt cancellation request filed, reviewed, and decided; an enrollment application submitted, returned for clearance, and approved; a voucher encoded and validated — render its history as a vertical timeline inside its own card. A plain table wastes width on empty note columns; a comment thread hides status transitions.
@@ -4906,6 +4955,7 @@ Suite-wide consolidation across Krypton, Carbon, Cesium, and Litium: codifies th
 - **Forms & components:** [Inline field validation](#inline-field-validation) (`.cc-invalid` below `.form-floating` for server-validated `POST` forms), [Timeline](#timeline) for audit and request histories, [Stepper](#stepper) for multi-screen intake flows, and declarative `[data-cc-copy]` feedback in [Page header](#page-header).
 - **Accessibility & security fixes:** Closed 1.1's open item on [Reorder handle](#reorder-handle) with keyboard *Move up* / *Move down* controls and `aria-live` announcements. Fixed DOM XSS in [Confirmation flow](#confirmation-flow) Step 1 (`.text()` node construction instead of raw `${name}` inside `.html()`), and added `RequestVerificationToken` plus HTML-error-page guarding to Step 2's `$.ajax` snippet.
 - **Reconciliations:** Removed the 1.0 top-bar navigation contradiction in [Side navigation](#side-navigation); unified *Re-print* on purple (`#fdf4ff` / `#9333ea`) and [Document row](#document-row) PDF chips on Teal (`#f0fdfa` / `#0f766e`); noted [Breadcrumb](#breadcrumb) as the one card without a gradient bar; added [Print views](#print-views) and fixed the Table of Contents hierarchy.
+- **Rich text editor:** [Rich text editor](#rich-text-editor), from Litium assignment instructions: an allowlisted formatting toolbar over a real textarea, sanitized on save and on display.
 - **Living reference:** Added [design-system.html](design-system.html) at the repository root — an interactive, self-contained reference showcasing every token, component, modal variant, LMS widget, email layout, and 1.2 addition live.
 
 ### 1.1 — November 2026
