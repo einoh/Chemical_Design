@@ -18,7 +18,8 @@
   // Period, e.g. "2026-2027 · 2nd Semester · open" and "3 Nov 2026 – 12 Dec 2026 · Open"
   const select = main.querySelector('select');
   const periodName = (select ? select.options[select.selectedIndex].text : after('PERIOD')).trim();
-  const range = lines.find(l => /^\d{1,2} \w{3} \d{4} – \d{1,2} \w{3} \d{4}/.test(l)) || '';
+  // Dates only: the page adds " · Open", which the period name already says.
+  const range = (lines.find(l => /^\d{1,2} \w{3} \d{4} – \d{1,2} \w{3} \d{4}/.test(l)) || '').replace(/ · \w+$/, '');
 
   // "By program and year level" table: the table whose header starts with PROGRAM.
   const table = [...document.querySelectorAll('table')]
